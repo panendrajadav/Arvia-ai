@@ -7,7 +7,14 @@ import './access.css'
 import {ArrowRight, Check, Eye, EyeOff, HeartPulse, Plane, ShieldCheck} from 'lucide-react'
 
 export type Account={role:'admin'|'client';name:string;email:string;phone:string;country:string;city:string}
-export function SignOut(){return <button onClick={async()=>{await jsonRequest('/api/v1/logout',{method:'POST'});location.replace('/login')}}>Sign out</button>}
+export function SignOut(){
+ const [busy,B]=useState(false),[error,E]=useState('')
+ return <><button type="button" disabled={busy} onClick={async()=>{
+ B(true);E('')
+ try{await jsonRequest('/api/v1/logout',{method:'POST'});location.replace('/login')}
+ catch{E('Could not sign out. Please try again.');B(false)}
+ }}>{busy?'Signing out…':'Sign out'}</button>{error&&<small role="alert">{error}</small>}</>
+}
 type Ticket={id:string;created_at:string;summary:{contact:Account;hospital:string;doctor:string;appointment:string;departure:string;hotel:string;provisional_return:string;total:string;pending:string[];reports:{summary:{patient_friendly_summary?:string}}[]}}
 function Inbox(){
 const [rows,set]=useState<Ticket[]>(),[error,E]=useState('')
@@ -41,11 +48,11 @@ if(created)return <div className="access success-screen" role="status" aria-live
   <h2>Welcome to Ariva</h2><p>Your account is ready. Opening your workspace…</p></div>
 </div>
 return <div className={signup?'access registration':'access registration signin'}>
-<aside className="welcome">
+<aside className="auth-welcome">
   {logo}
   <h1>Care abroad,<br/>closer to home.</h1>
   <p>Find a specialist, compare costs and plan your trip in one place.</p>
-  <div className="welcome-art" aria-hidden="true">
+  <div className="auth-welcome-art" aria-hidden="true">
     <img src="/care-wide.webp" alt=""/>
     <HeartPulse/><Plane/>
   </div>

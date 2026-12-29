@@ -1,8 +1,9 @@
 import {Review} from './Review'
 import {SignOut,type Account} from './Access'
 import "./chat.css";
+import "./workspace-polish.css";
 import { Composer } from "./Composer";
-import { VoiceMode } from "./VoiceMode";
+import { LiveVoice } from "./LiveVoice";
 import { ChatCardsView } from "./ChatCards";
 import {
   Plus,
@@ -83,7 +84,7 @@ export default function Workspace({account}:{account:Account}) {
   const [voiceOpen, setVoiceOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
-  const [collapsed, collapse] = useState(false);
+  const [collapsed, collapse] = useState(true);
   const [session, reset] = useState(0);
   const drawer = useRef<HTMLDialogElement>(null);
   const overview = useRef<HTMLDialogElement>(null);
@@ -207,31 +208,6 @@ export default function Workspace({account}:{account:Account}) {
       abortRef.current = null;
       A(false);
     }
-  }
-
-  async function handleVoiceTurn(text: string): Promise<string> {
-    const clean = text.trim();
-    M((prev) => [...prev, { role: "user", content: clean }]);
-    const res = await api.chat(
-      clean,
-      convIdRef.current,
-      selRef.current,
-      undefined,
-      true,
-    );
-    setConversationId(res.conversation_id);
-    if (res.selection) setSel((prev) => prev.slot ? prev : ({ ...prev, nation: res.selection?.nation || prev.nation }));
-    M((prev) => [
-      ...prev,
-      {
-        role: "assistant",
-        content: res.reply,
-        cards: res.cards,
-        quick_replies: res.quick_replies,
-      },
-    ]);
-    api.workspace().then((d) => setWs(d)).catch(() => {});
-    return res.reply;
   }
 
   function stopReply() {
@@ -534,8 +510,7 @@ export default function Workspace({account}:{account:Account}) {
                 </div>
                 <h1>How can I help you today?</h1>
                 <p>
-                  Share your health need or upload a report — I’ll guide you
-                  from specialist to visa, stay, travel, and full quotation.
+                  Say hello or share a health concern. We can take it one step at a time.
                 </p>
               </div>
             )}
@@ -613,12 +588,7 @@ export default function Workspace({account}:{account:Account}) {
       </div>
 
       {voiceOpen && (
-        <VoiceMode
-          lang={lang}
-          onLangChange={L}
-          onClose={() => setVoiceOpen(false)}
-          onTurn={handleVoiceTurn}
-        />
+        <LiveVoice lang={lang} onClose={() => setVoiceOpen(false)} />
       )}
     </div>
   );

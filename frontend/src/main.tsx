@@ -50,7 +50,7 @@ function Mark() {
         <circle cx="32" cy="39" r="5.4" fill="#95efba" />
       </svg>
       <span>
-        arvia <small>ai</small>
+        Arvia <small>AI</small>
       </span>
     </>
   );
