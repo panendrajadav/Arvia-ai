@@ -1,18 +1,11 @@
-# Ariva AI
+## Problem Statement
 
-Synthetic medical-travel concierge backend prototype. FastAPI, deterministic cost/timeline services, a provider-independent hosted-LLM seam, and Supabase migration/RLS definitions are included. No real bookings, visa submissions, or production deployment are implemented.
+International patients seeking affordable medical treatment abroad face a fragmented and complex journey. From understanding medical reports and finding suitable hospitals to comparing treatment quotations, obtaining visas, arranging flights and accommodation, patients must coordinate across multiple disconnected services. Hidden expenses, limited cost transparency, language barriers and unexpected appointment changes further increase financial uncertainty and stress.
 
-## Run
+## Proposed Solution
 
-```powershell
-py -m pip install -r backend/requirements.txt
-uvicorn backend.app.main:app --reload --port 8000
-pytest -q
-```
+**Ariva AI** is an intelligent medical travel concierge that simplifies the entire medical tourism journey through a single conversational AI platform. It combines multilingual medical document intelligence, hospital and doctor discovery, quotation comparison, transparent cost estimation, visa assistance and personalized travel planning.
 
-Copy `backend/.env.example` to the repository-root `.env` (outside `backend/`). The configured provider is Ollama Cloud (`https://ollama.com/api/chat`, model `glm-5.3-flash`). Gemini can be selected with `LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, and `GEMINI_MODEL=gemini-3.5-flash-lite`. The backend starts without an API key; `/api/v1/chat` returns a clear 503 until the selected provider key is configured. OpenAPI is available at `/docs`.
+Powered by agentic AI, Ariva dynamically manages dependencies between medical appointments, flights, accommodation and recovery timelines, generating revised itineraries and cost estimates when plans change. With database-grounded recommendations and human coordinator support, Ariva aims to make international healthcare more accessible, transparent and coordinated while keeping clinical decisions in the hands of medical professionals.
 
-## Limitations
-
-Supabase migrations and `supabase/seed.sql` are applied to the configured synthetic development project. The local store remains a fallback for isolated tests; discovery and quotation/visa reads use Supabase when configured. Synthetic records must not be used for clinical or immigration decisions.
-
+**One conversation. Your entire medical journey.**
