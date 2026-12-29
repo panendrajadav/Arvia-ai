@@ -1,0 +1,28 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "lint": "biome lint src"
+  },
+  "dependencies": {
+    "react": "latest",
+    "react-dom": "latest",
+    "react-router-dom": "latest",
+    "gsap": "latest",
+    "motion": "latest",
+    "lucide-react": "latest",
+    "@fontsource-variable/dm-sans": "latest",
+    "tailwindcss": "latest",
+    "@tailwindcss/vite": "latest"
+  },
+  "devDependencies": {
+    "vite": "^6",
+    "typescript": "^5",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@biomejs/biome": "latest",
+    "playwright": "latest"
+  }
+}
