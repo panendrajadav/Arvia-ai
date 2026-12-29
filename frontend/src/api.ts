@@ -94,11 +94,107 @@ export type Trip = {
   flight: string;
 };
 
+export type DoctorCard = {
+  id: string;
+  hospital_id: string;
+  name: string;
+  specialty: string;
+  city: string;
+  hospital: string;
+  facilities: string[];
+  consultation_fee: number;
+  next_slot: string | null;
+  slot_id: string | null;
+  quote_id: string | null;
+  recommended: boolean;
+};
+
+export type VisaCard = {
+  nationality: string;
+  visa_type: string;
+  disclaimer: string;
+  items: VisaChecklistItem[];
+};
+
+export type HotelCard = {
+  id: string;
+  hotel: string;
+  city: string;
+  stars: number;
+  km: number;
+  category: string;
+  accessible: boolean;
+  nightly_rate: number;
+  nights: number;
+  total_inr: number;
+};
+
+export type FlightCard = {
+  id: string;
+  origin: string;
+  destination: string;
+  departure_date: string;
+  return_date: string;
+  price_usd: number;
+  price_inr: number;
+};
+
+export type QuotationRow = {
+  label: string;
+  category: string;
+  status: "included" | "excluded" | "unspecified" | "estimated";
+  amount_inr: number | null;
+  notes: string;
+};
+
+export type QuotationCard = {
+  hospital: string;
+  doctor: string | null;
+  specialty: string | null;
+  quote_version: string;
+  nights: number;
+  rows: QuotationRow[];
+  total_inr: number;
+  home_country: string;
+  home_estimate_gbp: number | null;
+  home_estimate_inr: number | null;
+  potential_savings_inr: number | null;
+  note: string;
+};
+
+export type ItineraryCard = {
+  title: string;
+  city: string;
+  events: { day: string; phase: string; detail: string }[];
+};
+
+export type ConfirmationCard = {
+  type: "appointment" | "visa" | "travel" | "handoff";
+  title: string;
+  detail: string;
+  date?: string;
+  status: string;
+};
+
+export type ChatCards = {
+  doctors?: DoctorCard[];
+  visa?: VisaCard;
+  hotels?: HotelCard[];
+  flights?: FlightCard[];
+  quotation?: QuotationCard;
+  itinerary?: ItineraryCard;
+  confirmations?: ConfirmationCard[];
+  report?: MedicalSummaryRecord["summary"];
+};
+
 export type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   created_at?: string;
   suggested_page?: number;
+  cards?: ChatCards;
+  quick_replies?: string[];
+  attachment_name?: string;
 };
 
 export type SavedChat = {
@@ -113,8 +209,11 @@ export type MedicalSummaryRecord = {
   clinician_review_required: boolean;
   summary: {
     filename?: string;
+    patient_friendly_summary?: string;
     conditions: string[];
     medications: string[];
+    procedures?: string[];
+    test_results?: string[];
     potential_specialties: string[];
     missing_information: string[];
     uncertainty_notes: string[];
@@ -165,25 +264,9 @@ export type SelectionPayload = {
   slot: string | null;
   flight: string | null;
   room: string | null;
-  nation: string;
+  nation: string | null;
+  nights?: number | null;
   checks: string[];
-};
-
-export type EstimateResponse = {
-  hospital: string;
-  doctor: string;
-  specialty: string;
-  appointment: string;
-  departure: string;
-  hotel: string;
-  room_category: string;
-  nights: number;
-  follow_up: string;
-  provisional_return: string;
-  pending: string[];
-  costs: Record<string, number | null>;
-  total: number;
-  uk_gbp: number | null;
 };
 
 export type ChatResponse = {
@@ -191,6 +274,9 @@ export type ChatResponse = {
   reply: string;
   suggested_page: number;
   model: string;
+  cards?: ChatCards;
+  quick_replies?: string[];
+  selection?: SelectionPayload;
 };
 
 async function jsonRequest<T>(url: string, init?: RequestInit): Promise<T> {
@@ -217,15 +303,16 @@ async function jsonRequest<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   workspace: () => jsonRequest<WorkspaceData>("/api/v1/demo/workspace"),
-  estimate: (selection: SelectionPayload) =>
-    jsonRequest<EstimateResponse>("/api/v1/demo/estimate", {
-      method: "POST",
-      body: JSON.stringify(selection),
-    }),
-  chat: (message: string, conversation_id: string | null, selection: SelectionPayload | null, signal?: AbortSignal) =>
+  chat: (
+    message: string,
+    conversation_id: string | null,
+    selection: SelectionPayload | null,
+    signal?: AbortSignal,
+    voice_mode = false,
+  ) =>
     jsonRequest<ChatResponse>("/api/v1/demo/chat", {
       method: "POST",
-      body: JSON.stringify({ message, conversation_id, selection }),
+      body: JSON.stringify({ message, conversation_id, selection, voice_mode }),
       signal,
     }),
   analyzeDocument: (file?: File, text?: string) => {

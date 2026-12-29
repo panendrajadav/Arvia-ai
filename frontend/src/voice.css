@@ -1,0 +1,524 @@
+#arvia-voice-root {
+  --av-bg: #fcfaff;
+  --av-wash-1: #e6d4ff;
+  --av-wash-2: #cef6e3;
+  --av-wash-3: #ffe7d9;
+  --av-ink: #2c082d;
+  --av-muted: #6f5f7a;
+  --av-accent: #7a42c4;
+  --av-accent-soft: #efe5fc;
+  --av-ring: rgba(122, 66, 196, 0.22);
+
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background:
+    radial-gradient(ellipse 70% 56% at 50% 42%, var(--av-wash-1) 0%, transparent 68%),
+    radial-gradient(ellipse 52% 48% at 18% 82%, var(--av-wash-2) 0%, transparent 70%),
+    radial-gradient(ellipse 46% 42% at 86% 18%, var(--av-wash-3) 0%, transparent 70%),
+    var(--av-bg);
+  color: var(--av-ink);
+  font-family: "DM Sans Variable", "DM Sans", system-ui, -apple-system, sans-serif;
+  padding: clamp(16px, 2.8vw, 28px) clamp(16px, 3vw, 32px) clamp(18px, 3vw, 30px);
+  overflow: hidden;
+  transition: background 0.6s ease;
+  box-sizing: border-box;
+}
+
+#arvia-voice-root *,
+#arvia-voice-root *::before,
+#arvia-voice-root *::after {
+  box-sizing: border-box;
+}
+
+#arvia-voice-root.hearing {
+  --av-accent: #6833cf;
+  --av-wash-1: #dec4ff;
+  --av-wash-2: #baf4da;
+  --av-ring: rgba(104, 51, 207, 0.3);
+}
+
+#arvia-voice-root.thinking {
+  --av-accent: #d46d3d;
+  --av-wash-1: #ffe0cc;
+  --av-wash-2: #e7d5ff;
+  --av-wash-3: #fff0c9;
+  --av-accent-soft: #ffede2;
+  --av-ring: rgba(212, 109, 61, 0.28);
+}
+
+#arvia-voice-root.speaking {
+  --av-accent: #1c9a71;
+  --av-wash-1: #cef7e5;
+  --av-wash-2: #e4d4ff;
+  --av-wash-3: #d6f4f7;
+  --av-accent-soft: #ddf8ec;
+  --av-ring: rgba(28, 154, 113, 0.28);
+}
+
+#arvia-voice-root.paused,
+#arvia-voice-root.muted {
+  --av-accent: #7a6f83;
+  --av-wash-1: #ede8f1;
+  --av-wash-2: #f1eef4;
+  --av-wash-3: #f5f3f7;
+  --av-accent-soft: #ece7f0;
+  --av-ring: rgba(122, 111, 131, 0.18);
+}
+
+/* Reset any global button / select / p leakage from style.css */
+#arvia-voice-root button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#arvia-voice-root button:focus-visible {
+  outline: 2px solid var(--av-accent);
+  outline-offset: 3px;
+}
+
+#arvia-voice-root p {
+  margin: 0;
+  max-width: none;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* Top bar */
+#arvia-voice-root .av-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+}
+
+#arvia-voice-root .av-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.025em;
+  color: var(--av-ink);
+}
+
+#arvia-voice-root .av-brand img {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+#arvia-voice-root .av-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--av-accent);
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(50, 12, 51, 0.08);
+  padding: 4px 10px;
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgba(48, 12, 51, 0.04);
+}
+
+#arvia-voice-root .av-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--av-accent);
+  box-shadow: 0 0 0 0 var(--av-ring);
+  animation: av-pulse-ring 1.8s ease-out infinite;
+}
+
+#arvia-voice-root.paused .av-live-dot,
+#arvia-voice-root.muted .av-live-dot {
+  animation: none;
+}
+
+#arvia-voice-root .av-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#arvia-voice-root .av-timer {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--av-muted);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(50, 12, 51, 0.08);
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+
+#arvia-voice-root .av-lang {
+  all: unset;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--av-ink);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236f5f7a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 11px center,
+    rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(50, 12, 51, 0.1);
+  border-radius: 999px;
+  padding: 6px 28px 6px 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(48, 12, 51, 0.04);
+}
+
+#arvia-voice-root .av-lang:hover {
+  background: #fff;
+}
+
+/* Center stage */
+#arvia-voice-root .av-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 0;
+  padding: 4px 0;
+  position: relative;
+}
+
+#arvia-voice-root .av-orb-btn {
+  position: relative;
+  width: min(320px, 74vw, 42vh);
+  height: min(320px, 74vw, 42vh);
+  border-radius: 50%;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+#arvia-voice-root .av-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+#arvia-voice-root .av-core-badge {
+  position: relative;
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #faf5ff 68%, #efe4fc 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 22px 54px var(--av-ring),
+    0 4px 18px rgba(44, 8, 45, 0.08),
+    inset 0 2px 10px rgba(255, 255, 255, 0.9);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+  pointer-events: none;
+}
+
+#arvia-voice-root .av-orb-btn:hover .av-core-badge {
+  transform: scale(1.045);
+}
+
+#arvia-voice-root .av-orb-btn:active .av-core-badge {
+  transform: scale(0.97);
+}
+
+#arvia-voice-root .av-core-badge img {
+  width: 52%;
+  height: 52%;
+  display: block;
+}
+
+/* Status label */
+#arvia-voice-root .av-status {
+  text-align: center;
+}
+
+#arvia-voice-root .av-status strong {
+  display: block;
+  font-size: clamp(22px, 2.6vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--av-ink);
+  line-height: 1.15;
+}
+
+#arvia-voice-root .av-status small {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--av-muted);
+}
+
+/* Clean floating subtitle text (no bulky box!) */
+#arvia-voice-root .av-subtitles {
+  width: min(640px, 100%);
+  min-height: 62px;
+  max-height: 19vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 2px 8px;
+  scrollbar-width: thin;
+}
+
+#arvia-voice-root .av-user-chip {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--av-accent);
+  background: var(--av-accent-soft);
+  padding: 5px 14px;
+  border-radius: 999px;
+  max-width: 92%;
+}
+
+#arvia-voice-root .av-ai-line {
+  font-size: clamp(15px, 1.55vw, 18px);
+  font-weight: 460;
+  line-height: 1.5;
+  color: #361338;
+  letter-spacing: -0.012em;
+  max-width: 560px;
+}
+
+#arvia-voice-root .av-err {
+  font-size: 13px;
+  font-weight: 500;
+  color: #b42334;
+  background: #fff0f2;
+  border: 1px solid #ffd1d7;
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+
+/* Quick tap prompts */
+#arvia-voice-root .av-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 780px;
+  margin-top: 2px;
+}
+
+#arvia-voice-root .av-prompts button {
+  font-size: 12.5px;
+  font-weight: 550;
+  color: #48234a;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(50, 12, 51, 0.09);
+  border-radius: 999px;
+  padding: 7px 14px;
+  box-shadow: 0 3px 12px rgba(48, 12, 51, 0.04);
+  transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+#arvia-voice-root .av-prompts button:hover {
+  background: #ffffff;
+  border-color: rgba(122, 66, 196, 0.35);
+  transform: translateY(-1px);
+}
+
+/* Transcript drawer (overlay card on demand) */
+#arvia-voice-root .av-drawer {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: min(360px, 90vw);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(22px);
+  border-left: 1px solid rgba(50, 12, 51, 0.09);
+  box-shadow: -20px 0 60px rgba(44, 8, 45, 0.1);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  gap: 12px;
+  z-index: 10;
+}
+
+#arvia-voice-root .av-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--av-ink);
+}
+
+#arvia-voice-root .av-drawer-head button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #f4edf9;
+  color: var(--av-ink);
+}
+
+#arvia-voice-root .av-drawer-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 4px;
+}
+
+#arvia-voice-root .av-bubble {
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  line-height: 1.48;
+  max-width: 90%;
+}
+
+#arvia-voice-root .av-bubble.user {
+  align-self: flex-end;
+  background: #efe3fc;
+  color: #2f0930;
+  border-bottom-right-radius: 5px;
+}
+
+#arvia-voice-root .av-bubble.assistant {
+  align-self: flex-start;
+  background: #f6f4f8;
+  color: #2c082d;
+  border-bottom-left-radius: 5px;
+}
+
+#arvia-voice-root .av-empty {
+  color: var(--av-muted);
+  font-size: 13px;
+  text-align: center;
+  margin-top: 24px;
+}
+
+/* Bottom floating control dock */
+#arvia-voice-root .av-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+#arvia-voice-root .av-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(50, 12, 51, 0.09);
+  box-shadow:
+    0 18px 46px rgba(44, 8, 45, 0.1),
+    0 2px 8px rgba(44, 8, 45, 0.04);
+  backdrop-filter: blur(18px);
+}
+
+#arvia-voice-root .av-dock button {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #f5effa;
+  color: #320c33;
+  transition: transform 0.16s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#arvia-voice-root .av-dock button:hover {
+  background: #eadcf7;
+  transform: translateY(-2px);
+}
+
+#arvia-voice-root .av-dock button.is-on {
+  background: #320c33;
+  color: #fff;
+}
+
+#arvia-voice-root .av-dock button.av-action-pill {
+  width: auto;
+  padding: 0 18px;
+  gap: 7px;
+  border-radius: 999px;
+  background: var(--av-accent);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 650;
+  box-shadow: 0 8px 20px var(--av-ring);
+}
+
+#arvia-voice-root .av-dock button.av-action-pill:hover {
+  filter: brightness(1.07);
+  background: var(--av-accent);
+}
+
+#arvia-voice-root .av-dock button.av-end {
+  width: 54px;
+  height: 54px;
+  background: #e03e52;
+  color: #fff;
+  margin-left: 2px;
+  box-shadow: 0 8px 20px rgba(224, 62, 82, 0.28);
+}
+
+#arvia-voice-root .av-dock button.av-end:hover {
+  background: #c52d41;
+}
+
+#arvia-voice-root .av-foot {
+  font-size: 11px;
+  color: #82738c;
+  text-align: center;
+}
+
+@keyframes av-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 var(--av-ring);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(122, 66, 196, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(122, 66, 196, 0);
+  }
+}
+
+@media (max-width: 600px) {
+  #arvia-voice-root .av-dock {
+    gap: 8px;
+    padding: 7px 8px;
+  }
+  #arvia-voice-root .av-dock button {
+    width: 46px;
+    height: 46px;
+  }
+  #arvia-voice-root .av-dock button.av-end {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #arvia-voice-root .av-live-dot {
+    animation: none !important;
+  }
+}

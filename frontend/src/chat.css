@@ -214,6 +214,9 @@ dialog::backdrop {
 .desk main {
   overflow: auto;
 }
+.desk main.conversation {
+  overflow: hidden;
+}
 .desk .conversation {
   max-width: none;
   padding: 0;
@@ -221,21 +224,23 @@ dialog::backdrop {
 }
 .chat {
   margin: auto;
-  max-width: 806px;
-  padding: 32px 28px;
-  justify-content: center;
-  overflow: auto;
+  max-width: 880px;
+  padding: 20px 28px 18px;
+  justify-content: safe center;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d9cce6 transparent;
 }
 .welcome {
   text-align: center;
 }
 .spark {
   position: relative;
-  width: 75px;
-  margin: 0 auto 23px;
+  width: 64px;
+  margin: 0 auto 16px;
 }
 .spark img {
-  width: 75px;
+  width: 64px;
   transform: rotate(-7deg);
   filter: drop-shadow(0 8px 12px #3d123325);
 }
@@ -264,10 +269,10 @@ dialog::backdrop {
   margin: 0;
 }
 .welcome p {
-  font-size: 17px;
+  font-size: 16px;
   color: #74687c;
   max-width: none;
-  margin: 12px auto 32px;
+  margin: 10px auto 22px;
 }
 .chat .compose {
   display: block;
@@ -334,7 +339,7 @@ dialog::backdrop {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px;
-  margin-top: 24px;
+  margin-top: 18px;
 }
 .desk .ideas button {
   display: grid;
@@ -391,8 +396,43 @@ dialog::backdrop {
 .note {
   text-align: center;
   color: #786e80;
-  padding-top: 22px;
+  padding-top: 14px;
   font-size: 12px;
+}
+@media (max-height: 760px) {
+  .chat {
+    padding: 12px 28px 12px;
+  }
+  .spark,
+  .spark img {
+    width: 52px;
+  }
+  .spark {
+    margin-bottom: 10px;
+  }
+  .welcome h1 {
+    font-size: clamp(28px, 3.2vw, 44px);
+  }
+  .welcome p {
+    margin: 6px auto 16px;
+    font-size: 15px;
+  }
+  .chat .compose {
+    padding: 13px 14px 10px;
+  }
+  .compose textarea {
+    min-height: 48px;
+  }
+  .ideas {
+    margin-top: 14px;
+  }
+  .desk .ideas button {
+    padding: 12px;
+    gap: 10px;
+  }
+  .note {
+    padding-top: 10px;
+  }
 }
 .talking {
   justify-content: end;

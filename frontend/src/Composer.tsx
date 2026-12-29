@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Mic, Paperclip, Square, X, FileText } from "lucide-react";
+import { ArrowUp, AudioLines, Mic, Paperclip, Square, X, FileText } from "lucide-react";
 type Recognition = {
   lang: string;
   interimResults: boolean;
@@ -23,6 +23,7 @@ export function Composer({
   upload,
   loading,
   error,
+  onVoiceChat,
 }: {
   lang: string;
   busy: boolean;
@@ -32,6 +33,7 @@ export function Composer({
   upload: (f?: File) => void;
   loading: boolean;
   error: string;
+  onVoiceChat?: () => void;
 }) {
   const [text, setText] = useState(""),
     [listening, setListening] = useState(false),
@@ -186,6 +188,17 @@ export function Composer({
             <Mic size={21} />
           )}
         </button>
+        {onVoiceChat && !busy && !text.trim() && !file && (
+          <button
+            type="button"
+            className="submit"
+            title="Start real-time voice chat"
+            aria-label="Start real-time voice chat"
+            onClick={onVoiceChat}
+          >
+            <AudioLines size={20} />
+          </button>
+        )}
         {busy ? (
           <button
             type="button"
@@ -196,13 +209,15 @@ export function Composer({
             <Square size={16} fill="currentColor" />
           </button>
         ) : (
-          <button
-            className="submit"
-            disabled={listening || loading || (!file && !text.trim())}
-            aria-label="Send message"
-          >
-            <ArrowUp />
-          </button>
+          !(onVoiceChat && !text.trim() && !file) && (
+            <button
+              className="submit"
+              disabled={listening || loading || (!file && !text.trim())}
+              aria-label="Send message"
+            >
+              <ArrowUp />
+            </button>
+          )
         )}
       </div>
     </form>
