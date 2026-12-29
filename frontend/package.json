@@ -4,25 +4,27 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "lint": "biome lint src"
+    "lint": "eslint src"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "latest",
+    "@tailwindcss/vite": "latest",
+    "gsap": "latest",
+    "lucide-react": "latest",
+    "motion": "latest",
     "react": "latest",
     "react-dom": "latest",
     "react-router-dom": "latest",
-    "gsap": "latest",
-    "motion": "latest",
-    "lucide-react": "latest",
-    "@fontsource-variable/dm-sans": "latest",
-    "tailwindcss": "latest",
-    "@tailwindcss/vite": "latest"
+    "tailwindcss": "latest"
   },
   "devDependencies": {
-    "vite": "^6",
-    "typescript": "^5",
     "@types/react": "latest",
     "@types/react-dom": "latest",
-    "@biomejs/biome": "latest",
-    "playwright": "latest"
+    "eslint": "^9.39.5",
+    "playwright": "latest",
+    "prettier": "^3.9.6",
+    "typescript": "^5",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^6"
   }
 }

@@ -1,5 +1,6 @@
 from uuid import UUID
 from fastapi import FastAPI, HTTPException, UploadFile, File, Request, Header
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from .config import get_settings
 from .schemas import PatientCreate, CaseCreate, PreferencesUpdate, ChatRequest, BookingRequest, JourneyCreate, RescheduleRequest, HandoffRequest
@@ -9,7 +10,10 @@ from .ai.provider import HostedLLMProvider, ProviderConfigurationError
 from .ai.gemini import GeminiProvider
 from .ai.orchestrator import Orchestrator
 from .repositories.supabase import db
+from .live import router as demo_router
 app=FastAPI(title="Ariva AI Backend",version="1.0.0",description="Synthetic medical travel concierge API")
+app.add_middleware(CORSMiddleware,allow_origins=["http://localhost:5173","http://127.0.0.1:5173"],allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
+app.include_router(demo_router)
 orchestrator=Orchestrator()
 def llm_provider(): return GeminiProvider() if get_settings().llm_provider=='gemini' else HostedLLMProvider()
 def authorized_case(case_id: UUID, patient_id: UUID | None):
@@ -20,7 +24,10 @@ def authorized_case(case_id: UUID, patient_id: UUID | None):
 @app.get("/health")
 def health(): return {"status":"ok","app":get_settings().app_name,"demo_mode":get_settings().demo_mode}
 @app.get("/ready")
-def ready(): return {"status":"ready","supabase_configured":bool(get_settings().supabase_url),"llm_configured":bool(get_settings().llm_api_key and get_settings().llm_base_url and get_settings().llm_model)}
+def ready():
+    s=get_settings()
+    llm_ok=bool(s.gemini_api_key and s.gemini_model) if s.llm_provider=="gemini" else bool(s.llm_api_key and s.llm_base_url and s.llm_model)
+    return {"status":"ready","supabase_configured":bool(s.supabase_url and s.supabase_service_role_key),"llm_provider":s.llm_provider,"llm_model":s.gemini_model if s.llm_provider=="gemini" else s.llm_model,"llm_configured":llm_ok}
 @app.get("/api/v1/config/status")
 def config_status(): return ready()
 @app.post("/api/v1/patients")
