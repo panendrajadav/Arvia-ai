@@ -306,12 +306,18 @@ async def patient(client, request, response, create=False):
                 ),
             )
         )[0]["id"]
+        is_https = (
+            request.headers.get("x-forwarded-proto", request.url.scheme)
+            .split(",")[0]
+            .strip()
+            == "https"
+        )
         response.set_cookie(
             "arvia_demo",
             token,
             httponly=True,
             samesite="strict",
-            secure=request.url.scheme == "https",
+            secure=is_https,
             path="/api/v1/demo",
         )
         return case
