@@ -140,12 +140,10 @@ export function ChatCardsView({
                 className={`ac-btn ${d.recommended ? "" : "soft"}`}
                 onClick={() => {
                   onSelectDoctor?.(d.id, d.slot_id, d.quote_id);
-                  onSend(
-                    `Yes, let's proceed with ${d.name} at ${d.hospital} in ${d.city}. Please book the simulated appointment.`,
-                  );
+                  onSend("review-journey");
                 }}
               >
-                Select &amp; Book Appointment
+                Review appointments
               </button>
             </div>
           ))}
@@ -178,9 +176,7 @@ export function ChatCardsView({
             type="button"
             className="ac-btn soft"
             onClick={() =>
-              onSend(
-                `Please open a simulated medical visa assistance request for ${cards.visa?.nationality}.`,
-              )
+              onSend("review-journey")
             }
           >
             Request Visa Assistance
@@ -216,9 +212,7 @@ export function ChatCardsView({
                 className="ac-btn soft"
                 onClick={() => {
                   onSelectHotel?.(h.id, h.nights);
-                  onSend(
-                    `I choose ${h.hotel} (${h.category}, ${h.stars}-star) for ${h.nights} nights.`,
-                  );
+                  onSend("review-journey");
                 }}
               >
                 Choose Stay
@@ -251,12 +245,10 @@ export function ChatCardsView({
                 className="ac-btn soft"
                 onClick={() => {
                   onSelectFlight?.(f.id);
-                  onSend(
-                    `Book this simulated flight (${f.origin} to ${f.destination}, ${f.departure_date} to ${f.return_date}) and my selected stay.`,
-                  );
+                  onSend("review-journey");
                 }}
               >
-                Book Flight &amp; Stay
+                Review flight &amp; stay
               </button>
             </div>
           ))}
@@ -347,9 +339,7 @@ export function ChatCardsView({
             type="button"
             className="ac-btn"
             onClick={() =>
-              onSend(
-                "Please share my complete journey summary with a coordinator.",
-              )
+              onSend("review-journey")
             }
           >
             Request Coordinator Handoff

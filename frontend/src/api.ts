@@ -279,15 +279,16 @@ export type ChatResponse = {
   selection?: SelectionPayload;
 };
 
-async function jsonRequest<T>(url: string, init?: RequestInit): Promise<T> {
+export async function jsonRequest<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
     credentials: "include",
     ...init,
     headers: {
       ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
-      ...(init?.headers || {}),
+      "X-Arvia":"workspace",...(init?.headers || {}),
     },
   });
+  if (res.status===401 && url.startsWith("/api/v1/demo")) location.reload();
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;
     try {
@@ -295,6 +296,10 @@ async function jsonRequest<T>(url: string, init?: RequestInit): Promise<T> {
       if (data?.detail) detail = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail);
     } catch {
       // ignore
+    }
+    if (res.status === 429) {
+      const retry = Number(res.headers.get("Retry-After")) || 60;
+      throw Object.assign(new Error(`${detail} Try again in about ${retry} seconds.`), { retryAfter: retry });
     }
     throw new Error(detail);
   }

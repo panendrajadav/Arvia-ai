@@ -34,12 +34,13 @@ def calculate_cost(case_id: UUID, hospital_id=None, doctor_id=None, hotel_id=Non
     items += [CostItem(category="flight",label="International flight",certainty="unknown"),CostItem(category="visa",label="Visa expenses",certainty="unknown"),CostItem(category="transport",label="Local transportation",amount=Decimal("12000"),certainty="estimated")]
     known=sum((to_inr(i.amount,i.currency) for i in items if i.amount is not None and i.certainty=="known"),Decimal(0)); estimated=sum((to_inr(i.amount,i.currency) for i in items if i.amount is not None and i.certainty=="estimated"),Decimal(0))
     return CostEstimate(currency="INR",items=items,known_total=known,estimated_total=estimated,unknown_categories=[i.category for i in items if i.certainty=="unknown"])
-def itinerary(case_id: UUID, appointment_id=None):
-    a=store.get("appointments",appointment_id) if appointment_id else None; start=a["starts_at"] if a else datetime.now(timezone.utc)+timedelta(days=30)
+def itinerary(case_id: UUID, appointment_id=None, *, proposed=None):
+    a=store.get("appointments",appointment_id) if appointment_id else None; start=proposed or (a["starts_at"] if a else datetime.now(timezone.utc)+timedelta(days=30))
     return [{"type":"visa_readiness","date":(start-timedelta(days=30)).date().isoformat()},{"type":"arrival","date":(start-timedelta(days=3)).date().isoformat()},{"type":"appointment","date":start.date().isoformat()},{"type":"treatment_and_recovery","date":(start+timedelta(days=14)).date().isoformat()},{"type":"return_travel_subject_to_clinician_clearance","date":(start+timedelta(days=21)).date().isoformat()}]
 def compare_quotations(case_id: UUID, hospital_ids=None):
     if db.configured:
         query={'hospital_id':f'in.({",".join(str(x) for x in hospital_ids)})'} if hospital_ids else {}
+        query.update(case_id="is.null", is_synthetic="eq.true")
         quotes=db.select('hospital_quotations',query); items=db.select('quotation_items')
         by_quote={}
         for item in items: by_quote.setdefault(item['quotation_id'],[]).append(item)
@@ -59,9 +60,9 @@ def visa_requirements(nationality: str):
 def reschedule(case_id: UUID, appointment_id: UUID, new_start: datetime):
     appointment=store.get("appointments",appointment_id)
     if not appointment or appointment["status"]!="available": raise ValueError("Appointment is unavailable")
-    old=appointment["starts_at"]; appointment["starts_at"]=new_start
+    old=appointment["starts_at"]
     alerts=[{"severity":"warning","message":"Confirmed flight and hotel dates require patient approval after appointment change","affected_resources":["flight","hotel"]}]
-    return {"appointment_id":appointment_id,"old_start":old,"new_start":new_start,"alerts":alerts,"approval_required":True,"itinerary":itinerary(case_id,appointment_id)}
+    return {"appointment_id":appointment_id,"old_start":old,"new_start":new_start,"alerts":alerts,"approval_required":True,"itinerary":itinerary(case_id,appointment_id,proposed=new_start)}
 def create_journey(case_id: UUID, hospital_id=None, doctor_id=None, appointment_id=None, treatment_days=14):
     j=store.add("journeys",case_id=case_id,hospital_id=hospital_id,doctor_id=doctor_id,appointment_id=appointment_id,status="planning",treatment_days=treatment_days)
     j["events"]=itinerary(case_id,appointment_id); j["cost_estimate"]=calculate_cost(case_id,hospital_id,doctor_id); return j

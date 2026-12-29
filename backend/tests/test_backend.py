@@ -5,7 +5,17 @@ from backend.app.services import calculate_cost,summarize_document
 from backend.app.ai.provider import HostedLLMProvider
 from backend.app.ai.orchestrator import Orchestrator
 from uuid import uuid4
-client=TestClient(app)
+import pytest
+from backend.app import main
+client=TestClient(app,headers={"X-Arvia":"workspace"})
+
+@pytest.fixture(autouse=True)
+def authenticated_client(monkeypatch):
+    owner=str(uuid4())
+    async def identity(c, token):
+        return {"case":owner,"role":"client"}
+    monkeypatch.setattr(main,"identity",identity)
+
 def test_health_and_seed_counts():
     assert client.get('/health').status_code==200; assert len(store.tables['hospitals'])==15; assert len(store.tables['doctors'])==30; assert len(store.tables['appointments'])==150; assert len(store.tables['hotels'])==25; assert len(store.tables['flights'])==100
 def test_filtering_and_document_summary():

@@ -1,3 +1,5 @@
+import {Review} from './Review'
+import {SignOut,type Account} from './Access'
 import "./chat.css";
 import { Composer } from "./Composer";
 import { VoiceMode } from "./VoiceMode";
@@ -43,7 +45,7 @@ function options(
   );
 }
 
-export default function Workspace() {
+export default function Workspace({account}:{account:Account}) {
   const [ws, setWs] = useState<WorkspaceData | null>(null);
   const [wsError, setWsError] = useState("");
   const [sel, setSel] = useState<SelectionPayload>({
@@ -52,7 +54,7 @@ export default function Workspace() {
     slot: null,
     flight: null,
     room: null,
-    nation: null,
+    nation: account.country,
     nights: 7,
     checks: [],
   });
@@ -176,7 +178,7 @@ export default function Workspace() {
         controller.signal,
       );
       setConversationId(res.conversation_id);
-      if (res.selection) setSel((prev) => ({ ...prev, ...res.selection }));
+      if (res.selection) setSel((prev) => prev.slot ? prev : ({ ...prev, nation: res.selection?.nation || prev.nation }));
 
       const mergedCards = {
         ...(res.cards || {}),
@@ -218,7 +220,7 @@ export default function Workspace() {
       true,
     );
     setConversationId(res.conversation_id);
-    if (res.selection) setSel((prev) => ({ ...prev, ...res.selection }));
+    if (res.selection) setSel((prev) => prev.slot ? prev : ({ ...prev, nation: res.selection?.nation || prev.nation }));
     M((prev) => [
       ...prev,
       {
@@ -324,10 +326,10 @@ export default function Workspace() {
         )}
       </div>
       <div className="guest">
-        <b>G</b>
+        <b>{account.name[0]}</b>
         <div>
-          Guest traveler
-          <small>Live Gemini · Supabase</small>
+          {account.name}
+          <SignOut/>
         </div>
       </div>
     </>
@@ -347,6 +349,8 @@ export default function Workspace() {
           <X />
         </button>
         <h3>Your journey</h3>
+        {ws&&<Review account={account} data={ws} s={sel} update={setSel} refresh={async()=>setWs(await api.workspace())}/>}
+
         <progress value={totalStepsDone} max={5} />
         <div className="card">
           <div className="row">
@@ -492,12 +496,12 @@ export default function Workspace() {
                                 cards={a.cards}
                                 quickReplies={isLast ? a.quick_replies : undefined}
                                 currency={currency}
-                                onSend={(text) => void send(text)}
-                                onSelectDoctor={(docId, slotId, quoteId) =>
+                                onSend={(text) => text==="review-journey"?overview.current?.showModal():void send(text)}
+                                onSelectDoctor={(docId, _slotId, quoteId) =>
                                   setSel((prev) => ({
                                     ...prev,
                                     doctor: docId,
-                                    slot: slotId || prev.slot,
+                                    slot: null,flight:null,room:null,
                                     quote: quoteId || prev.quote,
                                   }))
                                 }

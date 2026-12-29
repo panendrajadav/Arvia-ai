@@ -47,7 +47,7 @@ class GeminiProvider:
                     try:
                         r = await c.post(
                             self._url(model_name),
-                            params={"key": s.gemini_api_key},
+                            headers={"x-goog-api-key": s.gemini_api_key},
                             json=payload,
                         )
                     except (httpx.TimeoutException, httpx.TransportError) as exc:
@@ -67,7 +67,11 @@ class GeminiProvider:
                         break
                     if r.status_code >= 400:
                         raise RuntimeError(f"Gemini provider error: HTTP {r.status_code}")
-                    return self._parse(r.json())
+                    data=r.json()
+                    result=self._parse(data)
+                    result.content=(data.get("candidates") or [{}])[0].get("content")
+                    result.endpoint_model=model_name
+                    return result
         raise RuntimeError(last_error)
 
     @staticmethod
@@ -84,7 +88,7 @@ class GeminiProvider:
             if "functionCall" in part:
                 call = part["functionCall"]
                 calls.append(
-                    ToolCall(f"gemini-call-{i}", call["name"], call.get("args", {}))
+                    ToolCall(call.get("id") or f"gemini-call-{i}", call["name"], call.get("args", {}))
                 )
         usage = data.get("usageMetadata", {})
         return ProviderResponse(text, calls, usage, data.get("modelVersion"))
@@ -97,6 +101,7 @@ class GeminiProvider:
         system_instruction: str | None = None,
         max_output_tokens: int | None = None,
         response_mime_type: str | None = None,
+        lookup=None,
     ):
         s = get_settings()
         if not s.gemini_api_key:
@@ -116,6 +121,29 @@ class GeminiProvider:
         payload = {"contents": contents, "generationConfig": gen_cfg}
         if system_instruction:
             payload["systemInstruction"] = {"parts": [{"text": system_instruction}]}
+        if lookup:
+            first = await self._post_with_fallback({
+                "contents":contents,
+                "systemInstruction":{"parts":[{"text":"Select the most relevant synthetic medical travel catalog for the latest message. Read only."}]},
+                "tools":[{"functionDeclarations":[{"name":"read_catalog","description":"Read available journey records","parameters":{"type":"object","properties":{"section":{"type":"string","enum":["doctors","travel","visa","quotation"]}},"required":["section"]}}]}],
+                "toolConfig":{"functionCallingConfig":{"mode":"ANY"}}
+            },cancel_event)
+            if not 1<=len(first.tool_calls)<=4:
+                raise RuntimeError("Gemini catalog lookup unavailable")
+            parts=[]
+            for call in first.tool_calls:
+                if call.name!="read_catalog" or not isinstance(call.arguments,dict) or set(call.arguments)!={"section"} or call.arguments["section"] not in ("doctors","travel","visa","quotation"):
+                    raise RuntimeError("Unexpected tool call")
+                result=lookup(call.arguments["section"])
+                part={"name":call.name,"response":{"records":result}}
+                if not call.id.startswith("gemini-call-"): part["id"]=call.id
+                parts.append({"functionResponse":part})
+            contents.extend([first.content,{"role":"user","parts":parts}])
+            final=await self._post_with_fallback(payload,cancel_event)
+            for metric in ["promptTokenCount","candidatesTokenCount","totalTokenCount"]:
+                final.usage[metric]=final.usage.get(metric,0)+first.usage.get(metric,0)
+            final.lookups=[call.arguments["section"] for call in first.tool_calls]
+            return final
         if declarations:
             payload["tools"] = [{"functionDeclarations": declarations}]
         if cancel_event and cancel_event.is_set():

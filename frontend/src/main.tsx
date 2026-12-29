@@ -27,7 +27,7 @@ import {
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { initial, estimate, money, start, day } from "./mock";
-import Workspace from "./Workspace";
+import Access from "./Access";
 gsap.registerPlugin(ScrollTrigger);
 export const logo = (
   <Link className="logo" to="/">
@@ -486,7 +486,7 @@ function Site() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/app/*" element={<Workspace />} />
+      <Route path="/app/*" element={<Access />} /><Route path="/signup" element={<Access signup/>}/><Route path="/login" element={<Access/>}/><Route path="/admin" element={<Access/>}/>
     </Routes>
   );
 }
